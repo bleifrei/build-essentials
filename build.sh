@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 Jaka
+#
 # Build a "build-essential" package that keeps GNU coreutils.
 #
 # Ubuntu 25.10 and later ship the Rust coreutils (uutils) by default, and the archive's build-essential

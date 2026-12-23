@@ -33,3 +33,8 @@ are involved, so apt asks for confirmation:
 
 When Ubuntu publishes a new build-essential, remove the hold (`apt-mark unhold build-essential`), build again,
 install the new `.deb`, and hold again.
+
+## License
+
+Copyright (C) 2026 Jaka. Licensed under GPL-2.0-or-later, the same as the archive's `build-essential`.
+See [LICENSE](LICENSE).
