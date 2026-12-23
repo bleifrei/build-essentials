@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write      # needed to create a release
+  contents: read
 
 jobs:
   deb:
@@ -48,9 +48,21 @@ jobs:
             out/*.deb
             out/SHA256SUMS
           if-no-files-found: error
+
+  release:
+    needs: deb
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write    # needed to create a release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-essential-gnu-deb
+          path: out
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3    # v3.1.0
         with:
           files: |
             out/*.deb

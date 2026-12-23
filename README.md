@@ -7,6 +7,16 @@ them back, and without it `dpkg-checkbuilddeps` fails with `unmet build dependen
 This builds a tiny empty package named `build-essential` with the same dependencies as the archive one, but with
 `coreutils-from-gnu` instead of `coreutils-from-uutils`.
 
+## Download
+
+Get the `.deb` and `SHA256SUMS` from the [latest release](https://github.com/bleifrei/build-essentials/releases/latest)
+(amd64, built for Ubuntu 26.04), then check the download in the folder you saved them to:
+
+    sha256sum -c SHA256SUMS
+
+To install it, follow [Install](#install), with `./build-essential_*.deb` instead of `./out/build-essential_*.deb`.
+On another Ubuntu release or architecture, build it yourself as below.
+
 ## Build
 
     sudo apt install equivs
