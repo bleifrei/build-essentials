@@ -1,0 +1,57 @@
+name: build-deb
+
+# Builds the build-essential replacement (with GNU coreutils) and checks that it installs and satisfies
+# dpkg-checkbuilddeps. Runs on changes here, every week (Ubuntu updates build-essential now and then),
+# and by hand. Pushing a tag like v1 also publishes the .deb as a GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write      # needed to create a release
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ubuntu:26.04    # the release the package is for: its apt must know build-essential
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends equivs git ca-certificates dpkg-dev
+      - uses: actions/checkout@v4
+      - name: Build the .deb
+        run: ./build.sh
+        env:
+          MAINTAINER: ${{ vars.MAINTAINER || format('{0} <{1}+{0}@users.noreply.github.com>', github.actor, github.actor_id) }}
+      - name: Test it
+        run: |
+          apt-get install -y -qq --allow-remove-essential ./out/build-essential_*.deb coreutils-from-uutils-
+          if dpkg -s coreutils-from-uutils 2>/dev/null | grep -q 'Status: install ok installed'; then
+            echo "coreutils-from-uutils is still installed"; exit 1
+          fi
+          mkdir -p /tmp/t/debian && cd /tmp/t
+          printf 'Source: x\nBuild-Depends: build-essential:native\n\nPackage: x\nArchitecture: any\n' > debian/control
+          dpkg-checkbuilddeps && echo "build-essential:native is satisfied"
+          ls --version | head -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-essential-gnu-deb
+          path: |
+            out/*.deb
+            out/SHA256SUMS
+          if-no-files-found: error
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*.deb
+            out/SHA256SUMS
