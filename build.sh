@@ -72,4 +72,5 @@ mkdir -p "$out"
 mv "$work"/build-essential_"${version}"_"${arch}".deb "$out/"
 deb="$out/build-essential_${version}_${arch}.deb"
 echo "== created $deb"
-sha256sum "$deb" | tee "$out/SHA256SUMS"
+# run inside out/ so SHA256SUMS lists the plain file name and "sha256sum -c" works after a download
+(cd "$out" && sha256sum "$(basename "$deb")" | tee SHA256SUMS)
